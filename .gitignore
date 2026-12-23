@@ -1,26 +1,38 @@
-# 构建产物与 IDE 个人配置
+# 构建目录与 qmake 临时文件
 build/
 build-*/
+build_*/
+debug/
+release/
 *.pro.user
 *.pro.user.*
+CMakeLists.txt.user
+CMakeLists.txt.user.*
 .qmake.stash
 Makefile
 Makefile.*
+
+# 编译产物
 *.o
 *.obj
-moc_*.cpp
-qrc_*.cpp
-ui_*.h
 *.exe
 *.dll
 *.pdb
-debug/
-release/
+*.dSYM/
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+selftest
+uitest
+*.app
 
-# 系统与编辑器
+# IDE 与编辑器个人配置
+.qtcreator/
+.idea/
+.vscode/
+
+# 操作系统文件
 .DS_Store
 Thumbs.db
 desktop.ini
-.idea/
-.vscode/
 *.swp
