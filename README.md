@@ -4,7 +4,8 @@
 >
 > 一款受经典 Flappy Bird 启发的 2D 横版桌面休闲游戏，使用 **Qt 6 / C++17** 实现，配套完整的软件工程文档（需求规格说明书、面向对象分析、面向对象设计、测试报告、缺陷记录与项目管理材料）。
 
-![platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D6?logo=windows&logoColor=white)
+![Cross-platform CI](https://github.com/chenhaozhe07/FlyBird/actions/workflows/ci.yml/badge.svg)
+![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-0078D6)
 ![Qt](https://img.shields.io/badge/Qt-6.x%20%2B%20C%2B%2B17-41CD52?logo=qt&logoColor=white)
 ![build](https://img.shields.io/badge/build-qmake-5A5A5A)
 ![docs](https://img.shields.io/badge/docs-SRS%20%C2%B7%20OOA%20%C2%B7%20OOD%20%C2%B7%20Test-orange)
@@ -37,7 +38,7 @@
 - **核心文档**：SRS V1.2、OOA V2.0、OOD V2.0、测试工作总结报告 V1.0
 - **质量情况**：两轮测试共登记 12 项缺陷（BUG-001 ~ BUG-012），均已修复；`tests/selftest` 与 `tests/uitest` 自动化用例全部通过
 
-> 完整的玩法说明、界面图解、常见问题与构建步骤见 **[游戏使用说明](docs/使用说明.md)**。
+> 完整的玩法说明、界面图解、常见问题与构建步骤见 **[游戏使用说明](docs/使用说明.md)**（在线 Markdown 版）或正式 Word 版 **[游戏用户手册](docs/07-用户手册/FLYBIRD_游戏用户手册.docx)**。
 
 ---
 
@@ -127,39 +128,32 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 
 ```text
 .
+├── .github/workflows/ci.yml        GitHub Actions 跨平台构建与测试流水线（Ubuntu 24.04 / macOS）
 ├── README.md                       项目主页（本文件）
 ├── docs/
-│   ├── 使用说明.md                  完整游戏使用说明（玩法、界面、存档、FAQ、构建）
+│   ├── 使用说明.md                  完整游戏使用说明（玩法、界面、存档、FAQ、跨平台构建）
 │   ├── screenshots/                最终版本界面截图（8 张）
-│   ├── 01-需求规格说明书/           SRS V1.2（终版）与 V1.1
+│   ├── 01-需求规格说明书/           SRS V1.2（终版）
 │   ├── 02-面向对象分析/             OOA V2.0
-│   ├── 03-面向对象设计/             OOD V2.0、OOD V1.0
+│   ├── 03-面向对象设计/             OOD V2.0
 │   ├── 04-测试报告/                 测试工作总结报告、用例清单、缺陷详细报告、性能测试记录、测试工具清单
 │   ├── 05-缺陷记录/                 软件缺陷记录表 V2.0、第二轮缺陷记录表
-│   └── 06-项目管理/                 WBS 排期表、SRS 章节评审认领表、项目经理手册、原型重构交接清单
+│   ├── 06-项目管理/                 角色分配表、WBS 排期表、SRS 章节评审认领表、原型重构交接清单
+│   └── 07-用户手册/                 正式 Word 版《FLYBIRD_游戏用户手册.docx》与项目工作总结报告
 └── src/                            最终源码（Qt 6 / C++17，qmake 工程）
     ├── flyBrid.pro                 工程文件（TARGET = flyBrid）
     ├── main.cpp                    程序入口、组织名/应用名与存档路径
-    ├── game.h / game.cpp           主视图与状态调度（菜单、暂停、结算、输入、HUD）
+    ├── game.h / game.cpp           主视图与状态调度（菜单、待飞、暂停、结算、输入、HUD）
     ├── bird.h / bird.cpp           小鸟实体与物理运动
     ├── uiwidgets.h / .cpp          按钮、滑动条、UI 命中判定
     ├── overlaypanel.h / .cpp       暂停 / 结算 / 帮助遮罩面板
     ├── settingspanel.h / .cpp      设置面板
     ├── recordspanel.h / .cpp       得分记录面板
-    ├── modules/                    可独立测试的玩法模块
-    │   ├── stageconstants.h        逻辑画布与管道常量
-    │   ├── difficulty.h / .cpp     难度配置（间隙、速度、随机高度）
-    │   ├── obstacle.h / .cpp       障碍物抽象基类
-    │   ├── pipepair.h / .cpp       上下成对管道
-    │   ├── pipemanager.h / .cpp    管道生成 / 移动 / 计分 / 回收
-    │   ├── collisionresolver.h/.cpp 碰撞检测（AABB → shape，2.5px 内缩）
-    │   ├── scoremanager.h / .cpp   得分与最高分
-    │   ├── savemanager.h / .cpp    JSON 存档、校验与原子写入
-    │   └── audiomanager.h / .cpp   音效池（QSoundEffect）
+    ├── modules/                    可独立编译测试的玩法模块（modules.pri）
     ├── assets/                     图片与音效资源（通过 qrc.qrc 内嵌）
-    ├── tests/                      selftest / uitest（Qt Test 自动化测试）
-    ├── legacy/                     原型阶段遗留代码（仅供对照，不参与构建）
-    ├── build_windows.bat           Windows 一键构建脚本
+    ├── tests/                      selftest / uitest（C++ 自动化测试）
+    ├── build_windows.bat           Windows 一键构建脚本（自动调用 windeployqt）
+    ├── build_unix.sh               Linux / macOS 一键构建脚本（--with-tests 可构建测试）
     └── qrc.qrc                     资源清单
 ```
 
@@ -169,10 +163,11 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 
 | 阶段 | 文档 | 说明 |
 | :--- | :--- | :--- |
-| 使用 | [游戏使用说明](docs/使用说明.md) | 面向玩家与验收者的完整说明（含截图、操作表、规则、设置、存档、FAQ、构建） |
-| 需求 | [需求规格说明书 V1.2](docs/01-需求规格说明书/FLYBIRD-需求规格说明书-V1.2.doc) | 终版 SRS（文档编号 FLYBIRD-SRS-001）；[V1.1 存档版](docs/01-需求规格说明书/FLYBIRD-需求规格说明书-V1.1.docx) |
+| 使用 | [游戏使用说明](docs/使用说明.md) / [用户手册 Word 版](docs/07-用户手册/FLYBIRD_游戏用户手册.docx) | 面向玩家与验收者的完整说明（安装、操作表、规则、设置、存档、FAQ、跨平台构建） |
+| 总结 | [项目工作总结报告](docs/07-用户手册/FLYBIRD_项目工作总结报告.docx) | 课程总结报告：执行偏差、工具、成果、经验、感想与建议 |
+| 需求 | [需求规格说明书 V1.2](docs/01-需求规格说明书/FLYBIRD-需求规格说明书-V1.2.docx) | 终版 SRS（文档编号 FLYBIRD-SRS-001）；历史 V1.1 可在 Git 提交历史中查阅 |
 | 分析 | [面向对象分析文档 V2.0](docs/02-面向对象分析/FLYBIRD_面向对象分析文档_V2.0.docx) | 用例模型、领域类图、对象行为与职责分配 |
-| 设计 | [面向对象设计文档 V2.0](docs/03-面向对象设计/FLYBIRD_面向对象设计文档_V2.0.docx) | 最终架构、类设计、关键算法、设计偏差 D-01~D-13；[V1.0](docs/03-面向对象设计/FLYBIRD_面向对象设计文档_V1.0.docx) 为历史版本 |
+| 设计 | [面向对象设计文档 V2.0](docs/03-面向对象设计/FLYBIRD_面向对象设计文档_V2.0.docx) | 最终架构、类设计、关键算法、设计偏差 D-01~D-13（历史 V1.0 可在 Git 提交历史中查阅） |
 | 测试 | [测试工作总结报告](docs/04-测试报告/FLYBIRD_测试工作总结报告.docx) | 测试范围、方法、结果与结论（V1.0，李泽轩） |
 | 测试 | [测试用例清单](docs/04-测试报告/FLYBIRD_测试用例清单.xlsx) | 15 条功能回归用例 + 6 条性能与环境用例 |
 | 测试 | [缺陷详细报告](docs/04-测试报告/FLYBIRD_缺陷详细报告.xlsx) | 两轮 12 项缺陷的复现步骤、修复前后对比与最终状态 |
@@ -182,7 +177,7 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 | 缺陷 | [第二轮缺陷记录表](docs/05-缺陷记录/FLYBIRD_第二轮缺陷记录表.xlsx) | 第二轮 BUG-006 ~ BUG-012 的隔离复测记录 |
 | 管理 | [项目开发计划与 WBS 排期表](docs/06-项目管理/项目开发计划与WBS排期表.md) | 里程碑、任务分解与人员分工 |
 | 管理 | [SRS 章节评审认领表](docs/06-项目管理/FlyBird_SRS章节评审认领表.xlsx) | 评审章节认领与评审记录 |
-| 管理 | [项目经理小白手把手通关手册](docs/06-项目管理/项目经理小白手把手通关手册.md) | 课程项目过程记录与交付检查清单 |
+| 管理 | [项目角色分配表](docs/06-项目管理/桌面FlyBird游戏软件项目角色分配表.docx) | 6 人角色分工与核心职责 |
 | 管理 | [原型代码问题与重构交接清单](docs/06-项目管理/flyBrid原型代码问题与重构交接清单.md) | 原型 7 项缺陷与 OOP 重构建议 |
 
 ---
@@ -198,7 +193,22 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 | 第一轮（黑盒 / 手动） | BUG-001 ~ BUG-005 | 暂停后 R 无效、Enter 无法开局/重开、地面边界视觉不一致、音量条越界、鼠标快速连点漏响应 | 已修复 |
 | 第二轮（逻辑隔离复测） | BUG-006 ~ BUG-012 | 成绩记入新难度、清空历史误清本局分数、退出设置/记录后自动继续、暂停按钮显示延迟、结算页丢失、重开冷却不一致、画布外留白触发跳跃 | 已修复 |
 
-- **自动化测试**：`tests/selftest`（逻辑层）与 `tests/uitest`（界面流程）随源码提供，可在 Qt Creator 中打开对应 `.pro` 运行，或命令行 `qmake && mingw32-make` 后执行。
+- **自动化测试**：`tests/selftest`（逻辑层 59 个检查点）与 `tests/uitest`（界面流程 62 个检查点，共 121 项）随源码提供，可在 Qt Creator 中打开对应 `.pro` 运行，或命令行 `qmake` + `make`（Windows 用 `mingw32-make`）后执行。
+
+### 跨平台运行验证结果（实测）
+
+借助 GitHub Actions（`ubuntu-24.04` 与 `macos-15-intel`）以及本机 Windows 11 对最终源码做了真实构建与运行验证（CI 运行：[Actions #51318474435](https://github.com/chenhaozhe07/FlyBird/actions/runs/51318474435)，状态 **success**）：
+
+| 平台 | 环境 | 验证内容与结果 |
+| :--- | :--- | :--- |
+| Windows 11（x86_64） | Qt 6.12.1 + MinGW 64-bit | 主程序、`selftest`、`uitest` 编译通过，两套测试程序本机运行退出码均为 `0` |
+| Linux（Ubuntu 24.04，x86_64） | Qt 6.8.3 + GCC | 主程序与测试编译通过；`selftest`（59 项）与 `uitest`（62 项）断言全部通过；`QT_QPA_PLATFORM=offscreen` 启动主程序 5 秒正常存活、背景图正常加载（无物理声卡环境仅提示音频设备不可用，不崩溃） |
+| macOS 15（Intel x86_64） | Qt 6.8.3 + Apple clang 17（Xcode 16.4 / SDK 15.5） | 主程序与测试编译通过；`selftest` 与 `uitest` 全部通过；5 秒冒烟启动正常；`uitest` 导出的 6 张界面 PNG 中文文字与布局显示正常 |
+
+> 注意事项：
+> - macOS 测试跑在 Intel (x86_64) runner 上；代码未使用平台专有 API（存档路径通过 `QStandardPaths` 自动适配），Apple Silicon (arm64) 用户可在本机用 Qt Creator 或 `build_unix.sh` 编译。GitHub 免费 arm64 runner 当前容量排队较紧张，默认 CI 未纳入 arm64 标签。
+> - macOS 若使用 macOS 26 / Xcode 26 SDK，请搭配适配该 SDK 的 Qt 版本：旧版 Qt 6.8.3 在 SDK 26 下会因头文件 `qyieldcpu.h` 的 `__yield` 声明问题编译失败（SDK 15 下 Qt 6.8.3 验证通过）。
+> - 非课程验收系统上的实机窗口音频输出、高分屏 DPI 缩放与长时人工游玩仍建议在目标设备上补充实测。
 - **设计偏差**：OOD V2.0 第 7 章如实记录了实现相对需求/设计的 13 项偏差（D-01 ~ D-13）：V2.0 已修复 D-01、D-02、D-04 ~ D-10（如补齐待飞态、主菜单五个入口、滚动地面层、Enter 键绑定、500 ms 重开冷却等）；剩余 D-11（未使用 `tr()` 国际化）、D-12（无结算奖牌与主题切换）、D-13（高分屏 DPI 未专项验证）为 P2 或待验证项，不影响 P0/P1 验收。
 
 ---
@@ -209,10 +219,10 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 
 | 项目 | 要求 |
 | :--- | :--- |
-| 操作系统 | Windows 10 / 11（64 位） |
+| 操作系统 | Windows 10 / 11（64 位，课程验收平台）；Ubuntu 24.04、macOS（源码可编译运行） |
 | 编译工具链 | Qt 6.x（Widgets、Multimedia 模块）、MinGW 64-bit 或 MSVC、qmake |
 | C++ 标准 | C++17（`CONFIG += c++17`） |
-| 已验证环境 | Windows 11 + Qt 6.12.1 / MinGW 64-bit（源码同时兼容文档记录的 Qt 6.9.3 环境） |
+| 已验证环境 | Windows 11 + Qt 6.12.1 / MinGW 64-bit（本机编译与测试退出码 0）；Ubuntu 24.04 + Qt 6.8.3 / GCC（CI 通过）；macOS 15 Intel x86_64 + Qt 6.8.3 / Apple clang 17（CI 通过） |
 
 ### Qt Creator
 
@@ -230,7 +240,25 @@ build_windows.bat
 ```
 
 - 脚本依次执行：查找 `qmake` → 查找 `mingw32-make` / `nmake` → `qmake flyBrid.pro CONFIG+=release` → 编译 → `windeployqt --release --compiler-runtime`；
-- 产物位于 `src/build-windows/release/flyBrid.exe`，同目录已包含运行所需 Qt DLL，可整体拷贝分发。
+- 产物位于 `src/build-windows/release/flyBrid.exe`（或 `build-windows/flyBrid.exe`），同目录已包含运行所需 Qt DLL，可整体拷贝分发。
+
+### Linux / macOS 构建与测试
+
+需要 Qt 6（Widgets + Multimedia）及对应平台工具链（Linux GCC / macOS Apple clang）。macOS 若使用 Xcode 26 / macOS 26 SDK，请使用兼容该 SDK 的 Qt 版本（旧版 Qt 6.8.3 头文件中的 `__yield` 与 SDK 26 不兼容）。
+
+```bash
+cd src
+bash build_unix.sh --with-tests
+
+# 运行主程序（Linux）
+./build-unix/flyBrid
+# 运行主程序（macOS）
+open ./build-unix/flyBrid.app
+
+# 运行自动化测试（无显示环境可加 QT_QPA_PLATFORM=offscreen）
+QT_QPA_PLATFORM=offscreen ./build-selftest/selftest
+QT_QPA_PLATFORM=offscreen ./build-uitest/uitest
+```
 
 ### 运行自动化测试
 
@@ -248,7 +276,10 @@ qmake uitest.pro  && mingw32-make
 
 ## 存档说明
 
-- **路径**：`%APPDATA%\HUST-CS\FlyBird\save_data.json`（Windows，由 `QStandardPaths::AppDataLocation` 与 `QCoreApplication::setOrganizationName("HUST-CS")` / `setApplicationName("FlyBird")` 决定）。
+- **路径**：由 `QStandardPaths::AppDataLocation`（组织名 `HUST-CS`、应用名 `FlyBird`）决定：
+  - Windows：`%APPDATA%\HUST-CS\FlyBird\save_data.json`（即 `C://Users//<用户名>//AppData//Roaming//HUST-CS//FlyBird//save_data.json`）；
+  - Linux：`~/.local/share/HUST-CS/FlyBird/save_data.json`；
+  - macOS：`~/Library/Application Support/HUST-CS/FlyBird/save_data.json`。
 - **内容**：`version`、`player_name`、`high_score`、`high_score_by_diff`（easy / normal / hard）、`history`（最近 10 局：分数、难度、UTC 时间戳）、`settings`（难度、音效开关、音量、主题、语言）以及 `checksum`。
 - **完整性保护**：写入时对不含 `checksum` 的规范化 JSON 拼接固定盐值后计算 SHA-256；读取时若解析失败或校验不一致，游戏会把原文件另存为 `save_data.json.bad`，回退默认数据，并在主菜单显示「存档异常，已重置为默认数据」。
 - **重置方法**：关闭游戏后删除 `save_data.json` 再启动即可恢复默认（难度普通、音效开、音量 70%、无历史记录）。也可以在游戏内「得分记录 → 清空记录」清空成绩。

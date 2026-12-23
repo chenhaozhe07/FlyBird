@@ -133,7 +133,7 @@ void Game::onGameOver()
 ## 四、依赖与约定
 
 - Qt 版本：Qt 5.15 / Qt 6.x 均可（用到的都是长期稳定 API）。
-- C++ 标准：C++11 起（`flyBrid.pro` 的 `CONFIG += c++11` 足够）。
+- C++ 标准：项目统一使用 C++17（`flyBrid.pro` 的 `CONFIG += c++17`）。
 - `PipeManager` 负责 `new/delete` 场景中的 `Obstacle`；`Game` **不要**再自己 `delete` 管道。
 - 重开一局只需 `m_pipes.reset(scene, DifficultyConfig::forLevel(level))`。
 - 调用 `m_pipes.clear()` 之后再销毁 `QGraphicsScene`（或在 `Game` 析构中先 `clear()`）。
