@@ -26,12 +26,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # macOS arm64 免费 runner 容量紧张易超时；macos-13 为 Intel x64 runner（SDK 13），
-          # 既避开 arm64 队列瓶颈，也避开 Qt 6.8.3 在 macOS 26 SDK 下 __yield 头文件报错。
+          # macOS 13 已于 2025-12 退役；macos-15-intel 是 GitHub 官方标准 Intel (x86_64) 标签（SDK 15），
+          # 既兼容 Qt 6.8.3 头文件（规避 macOS 26 SDK 的 __yield 报错），又避开 arm64 队列容量瓶颈。
           - name: Linux (Ubuntu 24.04, GCC)
             os: ubuntu-24.04
-          - name: macOS (macOS 13 Intel, Apple clang)
-            os: macos-13
+          - name: macOS (macOS 15 Intel, Apple clang)
+            os: macos-15-intel
 
     steps:
       - name: Checkout
