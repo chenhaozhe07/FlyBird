@@ -1,0 +1,21 @@
+<RCC>
+    <!-- 图片：保持原来的 ":/assets/images/..." 路径不变 -->
+    <qresource prefix="/">
+        <file>assets/images/background-day.png</file>
+        <file>assets/images/bluebird-downflap.png</file>
+        <file>assets/images/bluebird-midflap.png</file>
+        <file>assets/images/bluebird-upflap.png</file>
+        <file>assets/images/gameover.png</file>
+        <file>assets/images/ground.png</file>
+        <file>assets/images/pipe-green.png</file>
+    </qresource>
+
+    <!-- 音效：用 alias 暴露成 ":/sounds/xxx.wav"，
+         代码里写 qrc:/sounds/wing.wav，与磁盘上 assets/sounds/ 的实际位置解耦。
+         （之前少了这个 prefix，导致 AudioManager 找不到资源、静默无声音） -->
+    <qresource prefix="/sounds">
+        <file alias="wing.wav">assets/sounds/wing.wav</file>
+        <file alias="point.wav">assets/sounds/point.wav</file>
+        <file alias="hit.wav">assets/sounds/hit.wav</file>
+    </qresource>
+</RCC>

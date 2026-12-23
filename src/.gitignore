@@ -1,0 +1,26 @@
+# 构建产物与个人 IDE 配置（交接清单 C-03）
+build/
+build-*/
+*.pro.user
+*.pro.user.*
+CMakeLists.txt.user
+CMakeLists.txt.user.*
+.qmake.stash
+Makefile
+*.o
+*.obj
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+.DS_Store
+*.dSYM/
+tests/selftest
+tests/*.app
+# Windows 构建产物
+*.exe
+*.dll
+*.obj
+*.pdb
+build-windows/
+release/
+debug/
