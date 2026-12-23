@@ -26,10 +26,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Linux (Ubuntu, GCC)
-            os: ubuntu-latest
-          - name: macOS (Apple clang)
-            os: macos-latest
+          # Qt 6.8.3 官方基于 macOS 15 SDK 测试；macos-latest 已升级至 macOS 26 / Xcode 26 SDK，
+          # 旧版 Qt 头文件（qyieldcpu.h 的 __yield）在其下会编译失败。
+          - name: Linux (Ubuntu 24.04, GCC)
+            os: ubuntu-24.04
+          - name: macOS (macOS 15, Apple clang)
+            os: macos-15
 
     steps:
       - name: Checkout
@@ -38,7 +40,7 @@ jobs:
       - name: Install Qt 6 (Widgets + Multimedia)
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.12.1'
+          version: '6.8.3'
           modules: 'qtmultimedia'
           cache: true
 
@@ -55,38 +57,30 @@ jobs:
       - name: Show toolchain versions
         run: |
           qmake -v
-          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
           c++ --version | head -2 || true
           uname -a
 
-      - name: Build main application
+      - name: Build main app and tests via build_unix.sh
         run: |
-          mkdir -p build-app && cd build-app
-          qmake ../src/flyBrid.pro CONFIG+=release
-          make -j4
-
-      - name: Build selftest and uitest
-        run: |
-          mkdir -p build-selftest build-uitest
-          (cd build-selftest && qmake ../src/tests/selftest.pro CONFIG+=release && make -j4)
-          (cd build-uitest && qmake ../src/tests/uitest.pro CONFIG+=release && make -j4)
+          chmod +x src/build_unix.sh
+          ./src/build_unix.sh --with-tests
 
       - name: Run selftest (offscreen)
         run: |
-          QT_QPA_PLATFORM=offscreen ./build-selftest/selftest
+          QT_QPA_PLATFORM=offscreen ./src/build-selftest/selftest
 
       - name: Run uitest (offscreen, with screenshots)
         run: |
           mkdir -p artifacts/screens
-          QT_QPA_PLATFORM=offscreen ./build-uitest/uitest artifacts/screens
+          QT_QPA_PLATFORM=offscreen ./src/build-uitest/uitest artifacts/screens
 
       - name: Smoke-run the game (offscreen, 5 s)
         shell: bash
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then
-            APP="build-app/flyBrid.app/Contents/MacOS/flyBrid"
+            APP="src/build-unix/flyBrid.app/Contents/MacOS/flyBrid"
           else
-            APP="build-app/flyBrid"
+            APP="src/build-unix/flyBrid"
           fi
           ls -l "$APP"
           QT_QPA_PLATFORM=offscreen "$APP" > app.log 2>&1 &
