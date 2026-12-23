@@ -1,0 +1,113 @@
+name: Cross-platform CI
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux (Ubuntu, GCC)
+            os: ubuntu-latest
+          - name: macOS (Apple clang)
+            os: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6 (Widgets + Multimedia)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: 'qtmultimedia'
+          cache: true
+
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+            libxcb-xkb1 libpulse0 libpulse-mainloop-glib0 libfontconfig1 libdbus-1-3 \
+            fonts-noto-cjk
+
+      - name: Show toolchain versions
+        run: |
+          qmake -v
+          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
+          c++ --version | head -2 || true
+          uname -a
+
+      - name: Build main application
+        run: |
+          mkdir -p build-app && cd build-app
+          qmake ../src/flyBrid.pro CONFIG+=release
+          make -j4
+
+      - name: Build selftest and uitest
+        run: |
+          mkdir -p build-selftest build-uitest
+          (cd build-selftest && qmake ../src/tests/selftest.pro CONFIG+=release && make -j4)
+          (cd build-uitest && qmake ../src/tests/uitest.pro CONFIG+=release && make -j4)
+
+      - name: Run selftest (offscreen)
+        run: |
+          QT_QPA_PLATFORM=offscreen ./build-selftest/selftest
+
+      - name: Run uitest (offscreen, with screenshots)
+        run: |
+          mkdir -p artifacts/screens
+          QT_QPA_PLATFORM=offscreen ./build-uitest/uitest artifacts/screens
+
+      - name: Smoke-run the game (offscreen, 5 s)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            APP="build-app/flyBrid.app/Contents/MacOS/flyBrid"
+          else
+            APP="build-app/flyBrid"
+          fi
+          ls -l "$APP"
+          QT_QPA_PLATFORM=offscreen "$APP" > app.log 2>&1 &
+          APP_PID=$!
+          sleep 5
+          if kill -0 "$APP_PID" 2>/dev/null; then
+            echo "OK: flyBrid still running after 5s (pid $APP_PID)"
+            kill "$APP_PID" 2>/dev/null || true
+            wait "$APP_PID" 2>/dev/null || true
+            echo "--- app.log ---"
+            cat app.log
+          else
+            echo "ERROR: flyBrid exited within 5s"
+            cat app.log
+            exit 1
+          fi
+
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots-${{ runner.os }}
+          path: artifacts/screens
+          if-no-files-found: warn
