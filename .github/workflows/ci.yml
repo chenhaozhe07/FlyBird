@@ -26,12 +26,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Qt 6.8.3 官方基于 macOS 15 SDK 测试；macos-latest 已升级至 macOS 26 / Xcode 26 SDK，
-          # 旧版 Qt 头文件（qyieldcpu.h 的 __yield）在其下会编译失败。
+          # Qt 6.8.3 基于 macOS 15 SDK 测试；macos-latest 已升级至 macOS 26 / Xcode 26 SDK，
+          # Qt 6.8.3 头文件（qyieldcpu.h 的 __yield）在 SDK 26 下会编译失败，故使用 macos-14。
           - name: Linux (Ubuntu 24.04, GCC)
             os: ubuntu-24.04
-          - name: macOS (macOS 15, Apple clang)
-            os: macos-15
+          - name: macOS (macOS 14, Apple clang)
+            os: macos-14
 
     steps:
       - name: Checkout
