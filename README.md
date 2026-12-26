@@ -210,11 +210,13 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 | Windows 11（x86_64） | Qt 6.12.1 + MinGW 64-bit | 主程序、`selftest`、`uitest` 编译通过；真实桌面窗口模式下 `selftest` 退出码 `0`、`uitest` **70 / 70 全部 PASS**（含“关于我们”8 项断言），面板实拍中文与布局正常 |
 | Linux（Ubuntu 24.04，x86_64） | Qt 6.8.3 + GCC | 主程序与测试编译通过；`selftest` 与 `uitest`（**70 项**，含“关于我们”团队信息测试段）断言全部通过（0 FAIL）；`QT_QPA_PLATFORM=offscreen` 启动主程序 5 秒正常存活、背景图正常加载 |
 | macOS 15（Intel x86_64） | Qt 6.8.3 + Apple clang 17（Xcode 16.4 / SDK 15.5） | 主程序与测试编译通过；`selftest` 与 `uitest`（**70 项**）全部通过；5 秒冒烟启动正常；导出的界面 PNG 含新版 6 按钮主菜单，中文文字与布局显示正常 |
+| macOS 实机（团队自有 Mac 真机） | 原生 macOS 桌面窗口（团队实机运行） | 项目收尾阶段团队借到一台 Mac 实机后，在原生 macOS 下**成功运行**，真实窗口与界面显示正常 |
+| Linux 虚拟机（Mac 上的 VM Linux） | VM 虚拟机内安装的 Linux 系统（团队实机运行） | **2026-12-25 首次成功运行**（团队首次在 Linux 环境跑通窗口；12 月 24 日及之前团队均在 Windows 开发调试、未在本地 Linux 运行，12-23 的 Linux 结果为云端 CI 无头测试） |
 
 > 注意事项：
-> - macOS 测试跑在 Intel (x86_64) runner 上；代码未使用平台专有 API（存档路径通过 `QStandardPaths` 自动适配），Apple Silicon (arm64) 用户可在本机用 Qt Creator 或 `build_unix.sh` 编译。GitHub 免费 arm64 runner 当前容量排队较紧张，默认 CI 未纳入 arm64 标签。
+> - 上表前两行 Linux/macOS 自动化测试为 GitHub 云端 runner（macOS CI 为 Intel x86_64）的 `offscreen` 无界面测试；后两行是团队后期借到 Mac 实机后的本地真实窗口运行（macOS 原生 + Mac 上 VM Linux 虚拟机，Linux 首次成功运行于 2026-12-25）。代码未使用平台专有 API，存档路径通过 `QStandardPaths` 自动适配。
 > - macOS 若使用 macOS 26 / Xcode 26 SDK，请搭配适配该 SDK 的 Qt 版本：旧版 Qt 6.8.3 在 SDK 26 下会因头文件 `qyieldcpu.h` 的 `__yield` 声明问题编译失败（SDK 15 下 Qt 6.8.3 验证通过）。
-> - 非课程验收系统上的实机窗口音频输出、高分屏 DPI 缩放与长时人工游玩仍建议在目标设备上补充实测。
+> - 目前实机验证已确认能在窗口模式成功启动运行；长时连续游玩、音频设备切换与高分屏 DPI 缩放细节仍可在真机上继续观察。
 - **设计偏差**：OOD V2.0 第 7 章如实记录了实现相对需求/设计的 13 项偏差（D-01 ~ D-13）：V2.0 已修复 D-01、D-02、D-04 ~ D-10（如补齐待飞态、主菜单五个入口、滚动地面层、Enter 键绑定、500 ms 重开冷却等）；剩余 D-11（未使用 `tr()` 国际化）、D-12（无结算奖牌与主题切换）、D-13（高分屏 DPI 未专项验证）为 P2 或待验证项，不影响 P0/P1 验收。
 
 ---
@@ -228,7 +230,7 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 | 操作系统 | Windows 10 / 11（64 位，课程验收平台）；Ubuntu 24.04、macOS（源码可编译运行） |
 | 编译工具链 | Qt 6.x（Widgets、Multimedia 模块）、MinGW 64-bit 或 MSVC、qmake |
 | C++ 标准 | C++17（`CONFIG += c++17`） |
-| 已验证环境 | Windows 11 + Qt 6.12.1 / MinGW 64-bit（本机编译与测试退出码 0）；Ubuntu 24.04 + Qt 6.8.3 / GCC（CI 通过）；macOS 15 Intel x86_64 + Qt 6.8.3 / Apple clang 17（CI 通过） |
+| 已验证环境 | Windows 11 + Qt 6.12.1 / MinGW 64-bit（本机编译与测试通过）；Ubuntu 24.04 + Qt 6.8.3 / GCC（CI 通过）与 VM Linux 虚拟机实机运行（2026-12-25 首次跑通）；macOS 15 Intel + Qt 6.8.3（CI 通过）与团队 Mac 实机原生运行（均成功） |
 
 ### Qt Creator
 
