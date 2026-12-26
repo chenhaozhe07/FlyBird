@@ -20,7 +20,8 @@ SOURCES += \
     uiwidgets.cpp \
     overlaypanel.cpp \
     settingspanel.cpp \
-    recordspanel.cpp
+    recordspanel.cpp \
+    aboutpanel.cpp
 
 HEADERS += \
     bird.h \
@@ -28,7 +29,8 @@ HEADERS += \
     uiwidgets.h \
     overlaypanel.h \
     settingspanel.h \
-    recordspanel.h
+    recordspanel.h \
+    aboutpanel.h
 
 RESOURCES += \
     qrc.qrc

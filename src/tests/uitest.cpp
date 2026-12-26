@@ -305,6 +305,25 @@ int main(int argc, char** argv)
         pump(250);
     }
 
+    section(QStringLiteral("1c. 关于我们（开发团队）"));
+    check(findButton(&game, QStringLiteral("关于我们")) != nullptr,
+          QStringLiteral("存在「关于我们」入口"));
+    check(clickButton(&game, QStringLiteral("关于我们")), QStringLiteral("点击「关于我们」"));
+    check(hasText(&game, QStringLiteral("6 人桌面版 FlyBird")), QStringLiteral("显示团队信息"));
+    check(hasText(&game, QStringLiteral("陈昊哲")) && hasText(&game, QStringLiteral("仲雯"))
+              && hasText(&game, QStringLiteral("刘一霖 · 田浩铭"))
+              && hasText(&game, QStringLiteral("周忠泽"))
+              && hasText(&game, QStringLiteral("李泽轩")),
+          QStringLiteral("6 名成员全部列出"));
+    check(hasText(&game, QStringLiteral("项目经理（兼需求）"))
+              && hasText(&game, QStringLiteral("测试工程师")),
+          QStringLiteral("显示角色与核心职责"));
+    check(findButton(&game, QStringLiteral("开始游戏")) == nullptr,
+          QStringLiteral("面板打开时主菜单按钮收起"));
+    check(clickButton(&game, QStringLiteral("返回")), QStringLiteral("点击「返回」关闭关于我们"));
+    check(findButton(&game, QStringLiteral("开始游戏")) != nullptr,
+          QStringLiteral("关闭后主菜单恢复"));
+
     section(QStringLiteral("2. 设置界面（SRS 4.4.4 / UC-008）"));
     check(clickButton(&game, QStringLiteral("游戏设置")), QStringLiteral("点击「游戏设置」"));
     check(hasText(&game, QStringLiteral("游戏设置")), QStringLiteral("设置面板打开"));

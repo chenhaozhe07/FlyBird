@@ -22,6 +22,7 @@ class Bird;
 class OverlayPanel;
 class SettingsPanel;
 class RecordsPanel;
+class AboutPanel;
 class UiButton;
 
 // ============================================================================
@@ -100,6 +101,8 @@ private:
     void resetGround();                   // 回到待机/开局时把地面摆回原位
     void openHelp();                      // 主菜单“游戏帮助”（SRS 4.4.1、5.4）
     void closeHelp();
+    void openAbout();                     // 主菜单“关于我们”：开发团队与角色分工
+    void closeAbout();
 
     // --- 视图与图元 ---
     QGraphicsScene*    m_scene = nullptr;
@@ -112,7 +115,7 @@ private:
     QGraphicsPixmapItem* m_ground1 = nullptr;
     QGraphicsPixmapItem* m_ground2 = nullptr;
 
-    // --- 主菜单（SRS 4.4.1：标题 / 五个按钮 / 最高分 / 版本号）---
+    // --- 主菜单（SRS 4.4.1：标题 / 六个按钮 / 最高分 / 版本号）---
     QGraphicsTextItem* m_idleTitle   = nullptr;
     QGraphicsTextItem* m_idleBest    = nullptr;
     QGraphicsTextItem* m_idleVersion = nullptr;
@@ -125,6 +128,7 @@ private:
     UiButton* m_idleSettings = nullptr;
     UiButton* m_idleRecords  = nullptr;
     UiButton* m_idleHelp     = nullptr;
+    UiButton* m_idleAbout    = nullptr;
     UiButton* m_idleExit     = nullptr;
 
     UiButton* m_pauseButton  = nullptr;
@@ -135,6 +139,7 @@ private:
     OverlayPanel*  m_helpPanel     = nullptr;
     SettingsPanel* m_settingsPanel = nullptr;
     RecordsPanel*  m_recordsPanel  = nullptr;
+    AboutPanel*    m_aboutPanel    = nullptr;
 
     // --- 循环 ---
     QTimer*       m_timer = nullptr;

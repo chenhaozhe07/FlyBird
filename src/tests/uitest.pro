@@ -31,7 +31,8 @@ SOURCES += \
     $$SRC/uiwidgets.cpp \
     $$SRC/overlaypanel.cpp \
     $$SRC/settingspanel.cpp \
-    $$SRC/recordspanel.cpp
+    $$SRC/recordspanel.cpp \
+    $$SRC/aboutpanel.cpp
 
 HEADERS += \
     $$SRC/game.h \
@@ -39,7 +40,8 @@ HEADERS += \
     $$SRC/uiwidgets.h \
     $$SRC/overlaypanel.h \
     $$SRC/settingspanel.h \
-    $$SRC/recordspanel.h
+    $$SRC/recordspanel.h \
+    $$SRC/aboutpanel.h
 
 RESOURCES += $$SRC/qrc.qrc
 

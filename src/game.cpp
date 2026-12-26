@@ -1,6 +1,7 @@
 #include "game.h"
 
 #include "bird.h"
+#include "aboutpanel.h"
 #include "collisionresolver.h"
 #include "overlaypanel.h"
 #include "recordspanel.h"
@@ -39,10 +40,12 @@ QFont uiFont(int pointSize, bool bold = false)
 }
 
 // 主菜单布局常量（逻辑坐标 400 x 600）
+// 六个按钮从 y=280 起、每级 40px，最后一项底部 512；
+// 下方 522 是操作提示、574 是版本号，互不重叠。
 constexpr qreal kIdleButtonWidth  = 200.0;
-constexpr qreal kIdleButtonHeight = 34.0;
-constexpr qreal kIdleButtonGap    = 10.0;
-constexpr qreal kIdleButtonFirstY = 300.0;
+constexpr qreal kIdleButtonHeight = 32.0;
+constexpr qreal kIdleButtonGap    = 8.0;
+constexpr qreal kIdleButtonFirstY = 280.0;
 constexpr qreal kIdleBirdCenterY  = 215.0;   // 待机小鸟悬浮动画的中心高度
 constexpr const char* kAppVersion = "V1.0";
 
@@ -158,7 +161,7 @@ Game::Game(QWidget* parent)
         refreshHud();
     });
 
-    // ---------------- 主菜单（SRS 4.4.1：标题 / 待机小鸟 / 五个按钮 / 最高分 / 版本号）----------------
+    // ---------------- 主菜单（SRS 4.4.1：标题 / 待机小鸟 / 六个按钮 / 最高分 / 版本号）----------------
     m_idleTitle = new QGraphicsTextItem(QStringLiteral("桌面 FlyBird"));
     m_idleTitle->setFont(uiFont(26, true));
     m_idleTitle->setDefaultTextColor(QColor(255, 255, 255));
@@ -207,7 +210,10 @@ Game::Game(QWidget* parent)
     m_idleHelp = makeIdleButton(QStringLiteral("游戏帮助"), 3);
     connect(m_idleHelp, &UiButton::clicked, this, &Game::openHelp);
 
-    m_idleExit = makeIdleButton(QStringLiteral("退出游戏"), 4);
+    m_idleAbout = makeIdleButton(QStringLiteral("关于我们"), 4);
+    connect(m_idleAbout, &UiButton::clicked, this, &Game::openAbout);
+
+    m_idleExit = makeIdleButton(QStringLiteral("退出游戏"), 5);
     connect(m_idleExit, &UiButton::clicked, this, [this]() { close(); });
 
     // 版本号（SRS 4.4.1：界面角落显示版本号）
@@ -314,6 +320,11 @@ Game::Game(QWidget* parent)
     });
     connect(m_recordsPanel, &RecordsPanel::closed, this, &Game::closePanels);
 
+    // ---------------- 关于我们 / 开发团队 ----------------
+    m_aboutPanel = new AboutPanel();
+    m_scene->addItem(m_aboutPanel);
+    connect(m_aboutPanel, &AboutPanel::closed, this, &Game::closeAbout);
+
     connect(&m_score, &ScoreManager::scoreChanged,     this, &Game::refreshHud);
     connect(&m_score, &ScoreManager::highScoreChanged, this, &Game::refreshHud);
 
@@ -376,6 +387,7 @@ void Game::enterIdleState()
     m_helpPanel->hidePanel();
     m_settingsPanel->closePanel();
     m_recordsPanel->closePanel();
+    m_aboutPanel->closePanel();
 
     resetGround();                                  // 地面摆回原位
     m_pipes.clear();
@@ -405,6 +417,7 @@ void Game::startRound()
     m_helpPanel->hidePanel();
     m_settingsPanel->closePanel();
     m_recordsPanel->closePanel();
+    m_aboutPanel->closePanel();
 
     if (m_idleTimer) {
         m_idleTimer->stop();            // 主菜单的悬浮动画停掉
@@ -530,6 +543,20 @@ void Game::keyPressEvent(QKeyEvent* event)
         case Qt::Key_Enter:
         case Qt::Key_Space:
             closeHelp();
+            return;
+        default:
+            return;
+        }
+    }
+
+    // 「关于我们」面板同样只认关闭键，避免空格穿透到背后直接开局
+    if (m_aboutPanel->isVisible()) {
+        switch (event->key()) {
+        case Qt::Key_Escape:
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+        case Qt::Key_Space:
+            closeAbout();
             return;
         default:
             return;
@@ -691,7 +718,8 @@ void Game::handleJumpInput()
     if (m_paused
         || (m_settingsPanel != nullptr && m_settingsPanel->isVisible())
         || (m_recordsPanel != nullptr && m_recordsPanel->isVisible())
-        || (m_helpPanel != nullptr && m_helpPanel->isVisible()))
+        || (m_helpPanel != nullptr && m_helpPanel->isVisible())
+        || (m_aboutPanel != nullptr && m_aboutPanel->isVisible()))
     {
         qDebug() << "block：暂停 / 设置面板";
         return;
@@ -893,6 +921,7 @@ void Game::updateIdleVisibility()
     m_idleRecords->setVisible(idle);
     m_idleSettings->setVisible(idle);
     m_idleHelp->setVisible(idle);
+    m_idleAbout->setVisible(idle);
     m_idleExit->setVisible(idle);
 }
 
@@ -970,6 +999,25 @@ void Game::closeHelp()
     refreshHud();
 }
 
+// ---------------------------------------------------------------------------
+// 关于我们 / 开发团队面板（仅主菜单入口）
+// ---------------------------------------------------------------------------
+void Game::openAbout()
+{
+    if (m_aboutPanel->isVisible()) {
+        return;
+    }
+    m_aboutPanel->open();
+    updateHudButtons();      // 借 anyPanelVisible 收起主菜单元素
+}
+
+void Game::closeAbout()
+{
+    m_aboutPanel->closePanel();
+    updateHudButtons();
+    refreshHud();
+}
+
 void Game::centerItem(QGraphicsTextItem* item, qreal y)
 {
     if (!item) {
@@ -989,7 +1037,8 @@ bool Game::anyPanelVisible() const
 {
     return m_settingsPanel->isVisible() || m_recordsPanel->isVisible()
         || m_pausePanel->isVisible() || m_overPanel->isVisible()
-        || (m_helpPanel != nullptr && m_helpPanel->isVisible());
+        || (m_helpPanel != nullptr && m_helpPanel->isVisible())
+        || (m_aboutPanel != nullptr && m_aboutPanel->isVisible());
 }
 
 // 关闭设置 / 记录面板后回到哪儿：结算优先，其次暂停，再次游戏中，最后主菜单。
