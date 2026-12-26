@@ -52,12 +52,16 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/04-paused.png" width="230" alt="暂停界面"> | <img src="docs/screenshots/05-settings.png" width="230" alt="游戏设置"> | <img src="docs/screenshots/06-records.png" width="230" alt="得分记录"> |
 
+| 游戏帮助 | 关于我们（开发团队） | 待飞状态 |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/07-help.png" width="230" alt="游戏帮助"> | <img src="docs/screenshots/09-about.png" width="230" alt="关于我们"> | <img src="docs/screenshots/02-ready.png" width="230" alt="待飞状态"> |
+
 ---
 
 ## 功能特性
 
 - **经典玩法**：重力 + 扑翼操作，小鸟三帧扑翼动画 + 随速度倾斜（−25° ~ +70°），滚动地面，随机管道间隙。
-- **完整界面状态机**：主菜单 → 待飞 → 游戏中 → 暂停 → 结算，支持设置、得分记录、游戏帮助面板，关闭面板后准确返回来源界面。
+- **完整界面状态机**：主菜单（6 个功能按钮）→ 待飞 → 游戏中 → 暂停 → 结算，支持设置、得分记录、游戏帮助、**关于我们（开发团队分工展示）**面板，关闭面板后准确返回来源界面。
 - **键鼠双输入**：`空格 / W / ↑ / 鼠标左键` 均可扑翼；屏蔽系统按键连发与双击漏响应；点击按钮、面板或画布外留白不会误触跳跃。
 - **三档难度**：简单 / 普通 / 困难，管道间隙与移动速度不同；局中修改难度不会影响当前对局，**下一局生效**，并自动记住选择。
 - **计分与本地存档**：历史最高分、分难度最高分、最近 10 局战绩；JSON 存档带加盐 SHA-256 校验与 `QSaveFile` 原子写入，存档损坏或被篡改时自动备份为 `.bad` 并回退默认数据。
@@ -117,6 +121,7 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 | 任意界面（无面板时） | `1` / `2` / `3` | 快速切换难度为 简单 / 普通 / 困难（下一局生效） |
 | 任意界面（无面板时） | `S` / `L` | 打开 游戏设置 / 得分记录 |
 | 设置、记录、帮助面板 | `Esc`（帮助面板也可用 `Enter` / `空格` / 「返回」） | 关闭面板，返回来源界面 |
+| 关于我们面板 | 点击主菜单「关于我们」进入；`Esc` / `Enter` / `空格` / 「返回」 | 查看 6 名成员角色分工；关闭返回主菜单（拦截其他按键，不穿透开局） |
 | 结算界面 | `Esc` 或「返回主菜单」 | 返回主菜单 |
 | 主菜单 | `Esc` 或「退出游戏」 | 退出游戏 |
 
@@ -132,7 +137,7 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 ├── README.md                       项目主页（本文件）
 ├── docs/
 │   ├── 使用说明.md                  完整游戏使用说明（玩法、界面、存档、FAQ、跨平台构建）
-│   ├── screenshots/                最终版本界面截图（8 张）
+│   ├── screenshots/                最终版本界面截图（9 张，含“关于我们”团队界面）
 │   ├── 01-需求规格说明书/           SRS V1.2（终版）
 │   ├── 02-面向对象分析/             OOA V2.0
 │   ├── 03-面向对象设计/             OOD V2.0
@@ -148,6 +153,7 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
     ├── uiwidgets.h / .cpp          按钮、滑动条、UI 命中判定
     ├── overlaypanel.h / .cpp       暂停 / 结算 / 帮助遮罩面板
     ├── settingspanel.h / .cpp      设置面板
+    ├── aboutpanel.h / .cpp         “关于我们”开发团队信息面板
     ├── recordspanel.h / .cpp       得分记录面板
     ├── modules/                    可独立编译测试的玩法模块（modules.pri）
     ├── assets/                     图片与音效资源（通过 qrc.qrc 内嵌）
@@ -193,17 +199,17 @@ build_windows.bat "D:\Qt\6.12.1\mingw_64\bin\qmake.exe"
 | 第一轮（黑盒 / 手动） | BUG-001 ~ BUG-005 | 暂停后 R 无效、Enter 无法开局/重开、地面边界视觉不一致、音量条越界、鼠标快速连点漏响应 | 已修复 |
 | 第二轮（逻辑隔离复测） | BUG-006 ~ BUG-012 | 成绩记入新难度、清空历史误清本局分数、退出设置/记录后自动继续、暂停按钮显示延迟、结算页丢失、重开冷却不一致、画布外留白触发跳跃 | 已修复 |
 
-- **自动化测试**：`tests/selftest`（逻辑层 59 个检查点）与 `tests/uitest`（界面流程 62 个检查点，共 121 项）随源码提供，可在 Qt Creator 中打开对应 `.pro` 运行，或命令行 `qmake` + `make`（Windows 用 `mingw32-make`）后执行。
+- **自动化测试**：`tests/selftest`（逻辑层 59 个检查点）与 `tests/uitest`（界面流程 70 个检查点，含 8 项“关于我们”断言，共 129 项）随源码提供，可在 Qt Creator 中打开对应 `.pro` 运行，或命令行 `qmake` + `make`（Windows 用 `mingw32-make`）后执行。
 
 ### 跨平台运行验证结果（实测）
 
-借助 GitHub Actions（`ubuntu-24.04` 与 `macos-15-intel`）以及本机 Windows 11 对最终源码做了真实构建与运行验证（CI 运行：[Actions #51318474435](https://github.com/chenhaozhe07/FlyBird/actions/runs/51318474435)，状态 **success**）：
+借助 GitHub Actions（`ubuntu-24.04` 与 `macos-15-intel`）以及本机 Windows 11 对最新源码（含“关于我们”开发团队面板）做了真实构建与运行验证（最新 CI 运行：[Actions #51920530227](https://github.com/chenhaozhe07/FlyBird/actions/runs/51920530227)，状态 **success**，commit `147b80c`）：
 
 | 平台 | 环境 | 验证内容与结果 |
 | :--- | :--- | :--- |
-| Windows 11（x86_64） | Qt 6.12.1 + MinGW 64-bit | 主程序、`selftest`、`uitest` 编译通过，两套测试程序本机运行退出码均为 `0` |
-| Linux（Ubuntu 24.04，x86_64） | Qt 6.8.3 + GCC | 主程序与测试编译通过；`selftest`（59 项）与 `uitest`（62 项）断言全部通过；`QT_QPA_PLATFORM=offscreen` 启动主程序 5 秒正常存活、背景图正常加载（无物理声卡环境仅提示音频设备不可用，不崩溃） |
-| macOS 15（Intel x86_64） | Qt 6.8.3 + Apple clang 17（Xcode 16.4 / SDK 15.5） | 主程序与测试编译通过；`selftest` 与 `uitest` 全部通过；5 秒冒烟启动正常；`uitest` 导出的 6 张界面 PNG 中文文字与布局显示正常 |
+| Windows 11（x86_64） | Qt 6.12.1 + MinGW 64-bit | 主程序、`selftest`、`uitest` 编译通过；真实桌面窗口模式下 `selftest` 退出码 `0`、`uitest` **70 / 70 全部 PASS**（含“关于我们”8 项断言），面板实拍中文与布局正常 |
+| Linux（Ubuntu 24.04，x86_64） | Qt 6.8.3 + GCC | 主程序与测试编译通过；`selftest` 与 `uitest`（**70 项**，含“关于我们”团队信息测试段）断言全部通过（0 FAIL）；`QT_QPA_PLATFORM=offscreen` 启动主程序 5 秒正常存活、背景图正常加载 |
+| macOS 15（Intel x86_64） | Qt 6.8.3 + Apple clang 17（Xcode 16.4 / SDK 15.5） | 主程序与测试编译通过；`selftest` 与 `uitest`（**70 项**）全部通过；5 秒冒烟启动正常；导出的界面 PNG 含新版 6 按钮主菜单，中文文字与布局显示正常 |
 
 > 注意事项：
 > - macOS 测试跑在 Intel (x86_64) runner 上；代码未使用平台专有 API（存档路径通过 `QStandardPaths` 自动适配），Apple Silicon (arm64) 用户可在本机用 Qt Creator 或 `build_unix.sh` 编译。GitHub 免费 arm64 runner 当前容量排队较紧张，默认 CI 未纳入 arm64 标签。
